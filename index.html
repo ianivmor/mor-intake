@@ -221,7 +221,11 @@ async function send(){
       const ap=new URLSearchParams();ap.append("entry."+ALERT_ENTRY,msg);
       try{await fetch(ALERT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:ap.toString()})}catch(e){}
     }
-    try{await fetch("https://ntfy.sh/",{method:"POST",mode:"no-cors",body:JSON.stringify({topic:NTFY_TOPIC,title:yes.length?"MOR - health flag":"MOR - new questionnaire",message:yes.length?"שאלון חדש מולא. יש דגל בריאות - לבדוק בגיליון לפני כל תוכנית.":"שאלון חדש מולא. הפרטים בגיליון, בלשונית לוח בקרה.",priority:yes.length?5:4,tags:[yes.length?"rotating_light":"bell"],click:"https://docs.google.com/spreadsheets/d/1UUMnqyC7JIkWUC7ahRvsMejGHBRI4qLKL9krlHOhAA0/edit#gid=916240275"})})}catch(e){}
+    const arr=v=>Array.isArray(v)?v:(v?[v]:[]);
+    const amb=arr(A.cond).some(x=>x!=="אף אחד")||arr(A.pain).some(x=>x!=="אין")||(A.fall&&A.fall!=="לא")||A.unst==="כן"||A.smoke==="כן"||A.fam==="כן"||(A.surg&&String(A.surg).trim()!=="לא");
+    const hs=yes.length?"🔴 עצור - אישור רופא לפני תוכנית":(amb?"🟠 לשים לב בשיחה":"🟢 תקין");
+    const nmsg=`טלפון: ${A.phone||""}\nגיל: ${A.age||""}\nקהל: 60+\nמטרה: ${arr(A.goal).join(", ")}\nבריאות: ${hs}\n\nלחיצה פותחת את כרטיס המתאמן`;
+    try{await fetch("https://ntfy.sh/",{method:"POST",mode:"no-cors",body:JSON.stringify({topic:NTFY_TOPIC,title:`${yes.length?"🚨":"🔔"} מתאמן חדש: ${A.name||""}`,message:nmsg,priority:yes.length?5:4,tags:[],click:"https://docs.google.com/spreadsheets/d/1UUMnqyC7JIkWUC7ahRvsMejGHBRI4qLKL9krlHOhAA0/edit#gid=916240275"})})}catch(e){}
     sent=true;try{localStorage.removeItem("morfit-intake")}catch(e){}
     renderEnd();
   }catch(e){
