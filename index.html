@@ -195,6 +195,7 @@ function next(){
 const FORM_URL="https://docs.google.com/forms/d/e/1FAIpQLSd6700IXiQa4dKxHK0VbbzKbfvLY7x2Lv0TRdIDBX47XPwGLg/formResponse";
 const E={name:668516313,phone:1755611301,age:421306648,height:1194784572,weight:274012249,wtrend:793415513,h1:1355180240,h2:178068101,h3:519071466,h4:512693931,h5:1554128009,cond:177115838,meds:366923245,surg:374335097,pain:977603199,paind:1463496570,fall:982137551,fallinj:1013824554,unst:1333731121,smoke:649285351,fam:292006207,ecn:19937620,ecp:1747705923,since:788231831,gym:935487407,days:366769576,likes:283101347,loads:1272531879,walk:586117737,talk:299530577,goal:499770692,win:1654276620,food:655122324,cook:1112386257,diet:1035293994,avoid:146409503,alc:108551902,supp:30234977,sleep:1367658804,scale:1472081674,more:2109052169,agree:564408603};
 const SUB={cond:{"סרטן, עכשיו או בעבר":"סרטן עכשיו או בעבר"},agree:{[Q.find(x=>x.id==="agree").o[0]]:"אני מאשר ומסכים להצהרה"}};
+const ALERT_URL="https://docs.google.com/forms/d/e/1FAIpQLSew1ZaXXp-qVxO078ATH6poGvljv_gomvhaHnHwRx6KWabtWA/formResponse",ALERT_ENTRY=472945713;
 let sent=false,sending=false;
 function payload(){
   const p=new URLSearchParams();
@@ -213,6 +214,12 @@ async function send(){
   b.disabled=true;b.textContent="שולח...";er.textContent="";
   try{
     await fetch(FORM_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:payload().toString()});
+    const yes=qs().filter(q=>q.flag&&A[q.id]==="כן").map(q=>"- "+q.q);
+    if(yes.length){
+      const msg=`שם: ${A.name||""}\nטלפון: ${A.phone||""}\nגיל: ${A.age||""}\n\nסימן "כן" על:\n${yes.join("\n")}\n\nלא לבנות תוכנית לפני שיחה ואישור רופא. כל הפרטים בגיליון, בלשונית "לוח בקרה".`;
+      const ap=new URLSearchParams();ap.append("entry."+ALERT_ENTRY,msg);
+      try{await fetch(ALERT_URL,{method:"POST",mode:"no-cors",headers:{"Content-Type":"application/x-www-form-urlencoded"},body:ap.toString()})}catch(e){}
+    }
     sent=true;try{localStorage.removeItem("morfit-intake")}catch(e){}
     renderEnd();
   }catch(e){
@@ -235,10 +242,11 @@ function renderEnd(){
 
 // קיצור בדיקה פנימי: Ctrl+Shift+D ממלא תשובות לדוגמה וקופץ למסך השליחה
 document.addEventListener("keydown",e=>{
-  if(e.ctrlKey&&e.shiftKey&&e.code==="KeyD"){
+  if(e.ctrlKey&&e.shiftKey&&(e.code==="KeyD"||e.code==="KeyH")){
+    const fl=e.code==="KeyH";
     Q.filter(q=>q.id).forEach(q=>{
       if(q.t==="multi")A[q.id]=[q.o[q.o.length-1]];
-      else if(q.t==="yn")A[q.id]="לא";
+      else if(q.t==="yn")A[q.id]=(fl&&q.id==="h1")?"כן":"לא";
       else if(q.t==="one")A[q.id]=q.o[0];
       else if(q.t==="num")A[q.id]="70";
       else A[q.id]="בדיקת מערכת - למחוק";
